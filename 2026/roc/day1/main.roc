@@ -14,7 +14,7 @@ count_each: List(U64) -> Dict(U64, U64)
 count_each = |values| {
     var $counts = Dict.empty()
     for value in values {
-        $counts = Dict.update($counts, value, |entry| Ok(entry.ok_or(0) + 1))
+        $counts = $counts.update(value, |entry| Ok(entry.ok_or(0) + 1))
     }
     $counts
 }
@@ -27,8 +27,10 @@ main! = |_| {
     result_part_1 = most_common_ids.take_first(3).fold(1, U64.times)
     result_part_2 = most_common_ids.take_last(3).fold(1, U64.times)
 
-	echo!("Result part 1: ${Str.inspect(result_part_1)}\n")
-	echo!("Result part 2: ${Str.inspect(result_part_2)}\n")
+	echo!("Result part 1: ${result_part_1.to_str()}\n")
+	expect result_part_1 == 71020800
 
+	echo!("Result part 2: ${result_part_2.to_str()}\n")
+	expect result_part_2 == 31507434
 	Ok({})
 }
