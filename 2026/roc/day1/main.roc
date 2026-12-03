@@ -1,26 +1,20 @@
-import "part1.input" as raw_input : Str
+import "my.input" as raw_input : Str
 
-
-parse: Str -> Try(List(I64), [BadNumStr])
+parse: Str -> Try(List(U64), [BadNumStr])
 parse = |input| {
     input
         .split_on("\n")
         .map(|line| line.trim())
         .keep_if(|line| !line.is_empty())
-        .map_try(I64.from_str)
+        .map_try(U64.from_str)
 }
 
 
-count_each: List(I64) -> Dict(I64, I64)
+count_each: List(U64) -> Dict(U64, U64)
 count_each = |values| {
     var $counts = Dict.empty()
     for value in values {
-        $counts = Dict.update($counts, value, |possible_value| {
-            match possible_value {
-               	Err(Missing) => Ok(1)
-               	Ok(count) => Ok(count + 1)
-            }
-        })
+        $counts = Dict.update($counts, value, |entry| Ok(entry.ok_or(0) + 1))
     }
     $counts
 }
@@ -28,9 +22,13 @@ count_each = |values| {
 
 main! = |_| {
     ids = parse(raw_input)?
-    three_most_common = count_each(ids).to_list().sort_by_reversed(|(_value, count)| count).take_first(3)
-    result = three_most_common.map(|(value, _count)| value).fold(1, I64.times)
+    counts = count_each(ids)
+    most_common_ids = counts.to_list().sort_by_reversed(|(_value, count)| count).map(|(value, _count)| value)
+    result_part_1 = most_common_ids.take_first(3).fold(1, U64.times)
+    result_part_2 = most_common_ids.take_last(3).fold(1, U64.times)
 
-	echo!("Result: ${Str.inspect(result)}\n")
+	echo!("Result part 1: ${Str.inspect(result_part_1)}\n")
+	echo!("Result part 2: ${Str.inspect(result_part_2)}\n")
+
 	Ok({})
 }
